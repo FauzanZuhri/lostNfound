@@ -2,6 +2,12 @@
 session_start();
 require_once '../includes/koneksi.php';
 
+// Wajib login untuk menyimpan laporan barang
+if (!isset($_SESSION['id_pengguna'])) {
+    header("Location: ../auth/login.php?redirect=pages/report.php&reason=report");
+    exit();
+}
+
 $item_name = "";
 $item_status = "";
 $item_location = "";
@@ -22,14 +28,8 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $item_date = trim($_POST["item_date"] ?? date("Y-m-d"));
     $item_description = trim($_POST["item_description"] ?? "");
 
-    // Cek ID pengguna
-    if (isset($_SESSION['id_pengguna'])) {
-        $id_pengguna = $_SESSION['id_pengguna'];
-    } else {
-        $user_res = mysqli_query($koneksi, "SELECT id_pengguna FROM pengguna ORDER BY id_pengguna ASC LIMIT 1");
-        $user_row = mysqli_fetch_assoc($user_res);
-        $id_pengguna = $user_row ? intval($user_row['id_pengguna']) : 1;
-    }
+    // ID pengguna dari sesi login yang aktif
+    $id_pengguna = intval($_SESSION['id_pengguna']);
 
     // 2. Validasi input wajib
     if (empty($item_name) || empty($item_location) || empty($id_kategori)) {

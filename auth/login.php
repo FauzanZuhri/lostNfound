@@ -2,9 +2,33 @@
 session_start();
 require_once '../includes/koneksi.php';
 
-// Jika sudah login, redirect sesuai peran
+/**
+ * Validasi path redirect internal agar aman dari Open Redirect.
+ */
+function get_safe_redirect($raw_redirect) {
+    $raw_redirect = trim($raw_redirect ?? '');
+    if ($raw_redirect === '') {
+        return '';
+    }
+    // Tolak skema URL eksternal, protocol-relative, backslash, atau path traversal
+    if (preg_match('#^(https?:)?//#i', $raw_redirect) || str_contains($raw_redirect, '..') || str_contains($raw_redirect, '\\')) {
+        return '';
+    }
+    // Hanya izinkan path relatif ke halaman internal aplikasi
+    if (!preg_match('#^(index\.php|pages/[a-zA-Z0-9_\-]+\.php(\?[a-zA-Z0-9_=&%\-]*)?)$#', $raw_redirect)) {
+        return '';
+    }
+    return $raw_redirect;
+}
+
+$redirect = get_safe_redirect($_GET['redirect'] ?? $_POST['redirect'] ?? '');
+$reason   = trim($_GET['reason'] ?? '');
+
+// Jika sudah login, redirect sesuai target atau peran
 if (isset($_SESSION['id_pengguna'])) {
-    if (($_SESSION['peran'] ?? '') === 'Admin') {
+    if ($redirect !== '') {
+        header("Location: ../" . $redirect);
+    } elseif (($_SESSION['peran'] ?? '') === 'Admin') {
         header("Location: ../admin/index.php");
     } else {
         header("Location: ../index.php");
@@ -14,9 +38,15 @@ if (isset($_SESSION['id_pengguna'])) {
 
 $error = '';
 $success = '';
+$info_notice = '';
 
 if (isset($_GET['registered'])) {
     $success = "Pendaftaran berhasil! Silakan masuk dengan akun Anda.";
+}
+if ($reason === 'report') {
+    $info_notice = "Silakan masuk terlebih dahulu untuk melaporkan barang agar kontak WhatsApp dan status laporan terhubung ke akun Anda.";
+} elseif ($reason === 'claim') {
+    $info_notice = "Silakan masuk terlebih dahulu untuk mengajukan klaim kepemilikan barang.";
 }
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
@@ -40,7 +70,9 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $_SESSION['peran']       = $user['peran'];
             $_SESSION['kontak']      = $user['kontak'];
 
-            if ($user['peran'] === 'Admin') {
+            if ($redirect !== '') {
+                header("Location: ../" . $redirect);
+            } elseif ($user['peran'] === 'Admin') {
                 header("Location: ../admin/index.php");
             } else {
                 header("Location: ../index.php");
@@ -85,7 +117,17 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             </div>
         <?php endif; ?>
 
+        <?php if (!empty($info_notice)): ?>
+            <div class="alert-info">
+                <span><?php echo icon('info', '', 20); ?></span>
+                <div><?php echo htmlspecialchars($info_notice); ?></div>
+            </div>
+        <?php endif; ?>
+
         <form action="login.php" method="POST">
+            <?php if ($redirect !== ''): ?>
+                <input type="hidden" name="redirect" value="<?php echo htmlspecialchars($redirect); ?>">
+            <?php endif; ?>
             <label for="username">Username / NISN</label>
             <input type="text" id="username" name="username" placeholder="Masukkan username Anda..." required autofocus>
 

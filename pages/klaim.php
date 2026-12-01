@@ -4,7 +4,9 @@ require_once '../includes/koneksi.php';
 
 // Pastikan user sudah login
 if (!isset($_SESSION['id_pengguna'])) {
-    header("Location: ../auth/login.php");
+    $target_id = intval($_GET['id'] ?? 0);
+    $redirect_url = $target_id > 0 ? "pages/klaim.php?id=" . $target_id : "index.php";
+    header("Location: ../auth/login.php?redirect=" . urlencode($redirect_url) . "&reason=claim");
     exit();
 }
 

@@ -105,10 +105,7 @@ $query_users = mysqli_query($koneksi, "
 
     <div class="container">
         <div class="dashboard-header">
-            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
-                <h2>Kelola Pengguna Sekolah</h2>
-                <span class="admin-badge"><?php echo icon('shield', '', 13); ?> Administrator</span>
-            </div>
+            <h2 style="margin-bottom: 6px;">Kelola Pengguna Sekolah</h2>
             <p class="dashboard-meta">Daftar akun siswa, guru, dan admin. Kelola peran serta reset kata sandi akun.</p>
         </div>
 

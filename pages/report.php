@@ -1,5 +1,12 @@
 <?php
+session_start();
 require_once '../includes/koneksi.php';
+
+// Wajib login sebelum melaporkan barang
+if (!isset($_SESSION['id_pengguna'])) {
+    header("Location: ../auth/login.php?redirect=pages/report.php&reason=report");
+    exit();
+}
 
 // Ambil data kategori dari database
 $query_kategori = mysqli_query($koneksi, "SELECT * FROM kategori ORDER BY nama_kategori ASC");
@@ -24,21 +31,12 @@ $query_kategori = mysqli_query($koneksi, "SELECT * FROM kategori ORDER BY nama_k
             Isi formulir di bawah ini dengan lengkap untuk melaporkan barang yang hilang atau barang yang Anda temukan di sekolah.
         </p>
 
-        <?php if ($is_logged_in): ?>
-            <div class="alert-info">
-                <span><?php echo icon('user', '', 18); ?></span>
-                <div>
-                    Melaporkan sebagai: <strong><?php echo htmlspecialchars($user_name); ?></strong> (<?php echo htmlspecialchars($user_role); ?>)
-                </div>
+        <div class="alert-info">
+            <span><?php echo icon('user', '', 18); ?></span>
+            <div>
+                Melaporkan sebagai: <strong><?php echo htmlspecialchars($user_name); ?></strong> (<?php echo htmlspecialchars($user_role); ?>)
             </div>
-        <?php else: ?>
-            <div class="alert-warning">
-                <span><?php echo icon('info', '', 18); ?></span>
-                <div>
-                    <em>Anda belum masuk. <a href="../auth/login.php" style="color: var(--color-primary-dark); font-weight: 700; text-decoration: underline;">Masuk sekarang</a> agar laporan ini tercatat di akun Anda dan dapat Anda pantau di dasbor Aktivitas Saya.</em>
-                </div>
-            </div>
-        <?php endif; ?>
+        </div>
 
         <form action="../actions/process_report.php" method="POST" enctype="multipart/form-data">
             <label for="item_status">Jenis Laporan *</label>

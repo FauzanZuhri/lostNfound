@@ -47,10 +47,7 @@ $recent_claims = mysqli_query($koneksi, "
 
     <div class="container">
         <div class="dashboard-header">
-            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
-                <h2>Pusat Kendali Admin</h2>
-                <span class="admin-badge"><?php echo icon('shield', '', 13); ?> Administrator</span>
-            </div>
+            <h2 style="margin-bottom: 6px;">Pusat Kendali Admin</h2>
             <p class="dashboard-meta">
                 Kelola kategori barang, awasi seluruh laporan kehilangan &amp; temuan, serta moderasi pengguna sekolah.
             </p>
@@ -76,7 +73,7 @@ $recent_claims = mysqli_query($koneksi, "
             </div>
         </div>
 
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; margin-top: 10px;">
+        <div class="admin-dashboard-grid">
             <!-- Tabel Laporan Terbaru -->
             <div class="section-box">
                 <div class="section-box-header">
@@ -84,7 +81,7 @@ $recent_claims = mysqli_query($koneksi, "
                     <a href="barang.php" class="btn-primary btn-sm">Lihat Semua →</a>
                 </div>
                 <div class="table-responsive">
-                    <table class="data-table">
+                    <table class="data-table data-table-compact">
                         <thead>
                             <tr>
                                 <th>Barang</th>
@@ -135,7 +132,7 @@ $recent_claims = mysqli_query($koneksi, "
                     <a href="klaim.php" class="btn-primary btn-sm">Lihat Semua →</a>
                 </div>
                 <div class="table-responsive">
-                    <table class="data-table">
+                    <table class="data-table data-table-compact">
                         <thead>
                             <tr>
                                 <th>Pengklaim</th>

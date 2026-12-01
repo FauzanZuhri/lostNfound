@@ -72,10 +72,7 @@ $query_claims = mysqli_query($koneksi, "
 
     <div class="container">
         <div class="dashboard-header">
-            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
-                <h2>Kelola Pengajuan Klaim</h2>
-                <span class="admin-badge"><?php echo icon('shield', '', 13); ?> Administrator</span>
-            </div>
+            <h2 style="margin-bottom: 6px;">Kelola Pengajuan Klaim</h2>
             <p class="dashboard-meta">Awasi seluruh klaim barang temuan di sekolah dan selesaikan sengketa kepemilikan.</p>
         </div>
 
